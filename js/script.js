@@ -9,7 +9,8 @@ const CACHE_DURATION = 30 * 60 * 1000;
 const WEATHER_CACHE_PREFIX = "weather_";
 
 async function searchCity(cityName) {
-    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=5&language=fa`;
+    // const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=5&language=fa`;
+    const url = "data/search.json";
     const response = await fetch(url);
     if (!response.ok) {
         throw new Error("HTTP Error: " + response.status);
@@ -20,6 +21,7 @@ async function searchCity(cityName) {
 }
 
 
+// دریافت اطلاعات آب‌وهوا از API
 async function getWeather(latitude, longitude) {
 
     const params = new URLSearchParams({
@@ -31,20 +33,15 @@ async function getWeather(latitude, longitude) {
         forecast_days: "7"
     });
 
-    const url = `https://api.open-meteo.com/v1/forecast?${params}`;
-
-    try {
-        const response = await fetch(url);
-        if (!response.ok) {
-            throw new Error("HTTP Error: " + response.status);
-        }
-        const data = await response.json();
-        console.log("Weather Data:", data);
-        return data;
-
-    } catch (error) {
-        console.error("Weather Error:", error);
+    // const url = `https://api.open-meteo.com/v1/forecast?${params}`;
+    const url = "data/forecast.json";
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error(`Weather API Error: ${response.status}`);
     }
+    const data = await response.json();
+
+    return data;
 }
 
 
@@ -66,33 +63,54 @@ function displayCities(cities) {
 }
 
 
-// دریافت آب‌وهوا از حافظه یا API و نمایش آن
+// انتخاب شهر و دریافت اطلاعات آب‌وهوا
 async function selectCity(city) {
     searchResults.innerHTML = "";
     message.textContent = "در حال دریافت اطلاعات هوا...";
+    const cityKey = `${city.name}_${city.latitude}_${city.longitude}`.toLowerCase();
 
     try {
-        const cityKey = city.name.toLowerCase();
+        // مرحله اول: بررسی حافظه موقت
         let weather = getWeatherFromCache(cityKey);
-
         if (weather) {
             console.log("Weather loaded from LocalStorage");
-        } else {
-            console.log("Fetching weather from API");
 
-            weather = await getWeather(city.latitude, city.longitude);
-            if (!weather) {
-                throw new Error("Weather data unavailable");
+        } else {
+            // مرحله دوم: تلاش برای دریافت اطلاعات از API
+            try {
+                weather = await getWeather(
+                    city.latitude,
+                    city.longitude
+                );
+                saveWeatherToCache(cityKey, weather);
+
+            } catch (apiError) {
+                console.error("API Error:", apiError);
+                weather = getStaleWeatherFromCache(cityKey);
+
+                if (weather) {
+                    message.textContent =
+                        "اتصال برقرار نشد؛ اطلاعات قدیمی نمایش داده می‌شود.";
+                } else {
+                    //  دریافت اطلاعات از فایل جایگزین
+                    weather = await getFallbackWeather(city);
+                    if (weather) {
+                        message.textContent =
+                            "سرویس در دسترس نیست؛ اطلاعات ذخیره‌شده نمایش داده می‌شود.";
+                    }
+                }
             }
-            saveWeatherToCache(cityKey, weather);
         }
+        if (!weather) {
+            throw new Error("No weather data available");
+        }
+
         displayCurrentWeather(city, weather);
         displayForecast(weather);
-        message.textContent = "";
 
     } catch (error) {
-        console.error(error);
-        message.textContent = "دریافت اطلاعات آب‌وهوا با مشکل مواجه شد.";
+        console.error("Weather Error:", error);
+        message.textContent = "اطلاعات آب‌وهوا در دسترس نیست. لطفاً بعداً تلاش کنید.";
     }
 }
 
@@ -240,22 +258,16 @@ function saveWeatherToCache(cityKey, weather) {
     );
 }
 
-// خواندن اطلاعات آب‌وهوا از LocalStorage
+// دریافت اطلاعات معتبر از حافظه موقت
 function getWeatherFromCache(cityKey) {
     const cachedData = localStorage.getItem(
         WEATHER_CACHE_PREFIX + cityKey
     );
-    if (!cachedData) {
-        return null;
-    }
+    if (!cachedData) return null;
     try {
         const parsedData = JSON.parse(cachedData);
         const age = Date.now() - parsedData.timestamp;
-
         if (age > CACHE_DURATION) {
-            localStorage.removeItem(
-                WEATHER_CACHE_PREFIX + cityKey
-            );
             return null;
         }
         return parsedData.weather;
@@ -264,6 +276,40 @@ function getWeatherFromCache(cityKey) {
         console.error("Cache Error:", error);
         return null;
     }
+}
+
+// دریافت اطلاعات قدیمی ذخیره‌شده برای استفاده هنگام قطعی سرویس
+function getStaleWeatherFromCache(cityKey) {
+    const cachedData = localStorage.getItem(
+        WEATHER_CACHE_PREFIX + cityKey
+    );
+    if (!cachedData) return null;
+    try {
+        const parsedData = JSON.parse(cachedData);
+        return parsedData.weather;
+
+    } catch (error) {
+        console.error("Stale Cache Error:", error);
+        return null;
+    }
+}
+
+// دریافت اطلاعات جایگزین از فایل JSON
+async function getFallbackWeather(city) {
+    const response = await fetch("data/forecast.json");
+    if (!response.ok) {
+        throw new Error("Fallback file not found");
+    }
+    const data = await response.json();
+    const sameCity =
+        data.city.name === city.name &&
+        Math.abs(data.city.latitude - city.latitude) < 0.01 &&
+        Math.abs(data.city.longitude - city.longitude) < 0.01;
+
+    if (!sameCity || !data.weather?.current || !data.weather?.daily) {
+        return null;
+    }
+    return data.weather;
 }
 
 async function main() {
