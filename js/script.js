@@ -118,6 +118,9 @@ async function selectCity(city) {
         selectedWeatherData = weather;
         displayCurrentWeather(city, weather);
         displayForecast(weather);
+        if (message.textContent === "در حال دریافت اطلاعات هوا...") {
+            message.textContent = "";
+        }
 
     } catch (error) {
         console.error("Weather Error:", error);
