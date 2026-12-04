@@ -248,3 +248,33 @@ body {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+/* بخش شهرهای اخیر */
+.recent-cities {
+    margin: 20px 0;
+}
+
+.recent-cities h3 {
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.recent-cities-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.recent-city-button {
+    padding: 8px 16px;
+    border: 1px solid #d1d5db;
+    border-radius: 20px;
+    background: white;
+    color: #333;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.recent-city-button:hover {
+    background: #e8efff;
+    border-color: #315fe8;
+}

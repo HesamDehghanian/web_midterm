@@ -7,10 +7,11 @@ const currentWeather = document.getElementById("currentWeather");
 const forecast = document.getElementById("forecast");
 const CACHE_DURATION = 30 * 60 * 1000;
 const WEATHER_CACHE_PREFIX = "weather_";
+const recentCities = document.getElementById("recentCities");
 
 async function searchCity(cityName) {
-    // const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=5&language=fa`;
-    const url = "data/search.json";
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=5&language=fa`;
+    // const url = "data/search.json";
     const response = await fetch(url);
     if (!response.ok) {
         throw new Error("HTTP Error: " + response.status);
@@ -33,8 +34,8 @@ async function getWeather(latitude, longitude) {
         forecast_days: "7"
     });
 
-    // const url = `https://api.open-meteo.com/v1/forecast?${params}`;
-    const url = "data/forecast.json";
+    const url = `https://api.open-meteo.com/v1/forecast?${params}`;
+    // const url = "data/forecast.json";
     const response = await fetch(url);
     if (!response.ok) {
         throw new Error(`Weather API Error: ${response.status}`);
@@ -66,6 +67,8 @@ function displayCities(cities) {
 // انتخاب شهر و دریافت اطلاعات آب‌وهوا
 async function selectCity(city) {
     searchResults.innerHTML = "";
+    saveRecentCity(city);
+    displayRecentCities();
     message.textContent = "در حال دریافت اطلاعات هوا...";
     const cityKey = `${city.name}_${city.latitude}_${city.longitude}`.toLowerCase();
 
@@ -312,6 +315,56 @@ async function getFallbackWeather(city) {
     return data.weather;
 }
 
+// ذخیره شهرهای اخیر در LocalStorage
+function saveRecentCity(city) {
+    let cities = [];
+
+    try {
+        cities = JSON.parse(
+            localStorage.getItem("recentCities")
+        ) || [];
+    } catch (error) {
+        console.error("Recent Cities Error:", error);
+    }
+    cities = cities.filter(item =>
+        item.latitude !== city.latitude ||
+        item.longitude !== city.longitude
+    );
+    cities.unshift({
+        name: city.name,
+        country: city.country,
+        latitude: city.latitude,
+        longitude: city.longitude
+    });
+    cities = cities.slice(0, 5);
+
+    localStorage.setItem(
+        "recentCities",
+        JSON.stringify(cities)
+    );
+}
+
+// نمایش دکمه‌های شهرهای اخیر
+function displayRecentCities() {
+    recentCities.innerHTML = "";
+    let cities = [];
+    try {
+        cities = JSON.parse(
+            localStorage.getItem("recentCities")
+        ) || [];
+    } catch (error) {
+        console.error("Recent Cities Error:", error);
+    }
+
+    cities.forEach(city => {
+        const button = document.createElement("button");
+        button.className = "recent-city-button";
+        button.textContent = city.name;
+        button.addEventListener("click", () => {selectCity(city);});
+        recentCities.appendChild(button);
+    });
+}
+
 async function main() {
 
     const cities = await searchCity("تبریز");
@@ -339,5 +392,8 @@ async function main() {
         weather.daily);
 
 }
+
+
+displayRecentCities();
 
 
