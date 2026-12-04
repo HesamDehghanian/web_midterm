@@ -5,7 +5,8 @@ const message = document.getElementById("message");
 const searchButton = searchForm.querySelector("button");
 const currentWeather = document.getElementById("currentWeather");
 const forecast = document.getElementById("forecast");
-
+const CACHE_DURATION = 30 * 60 * 1000;
+const WEATHER_CACHE_PREFIX = "weather_";
 
 async function searchCity(cityName) {
     const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=5&language=fa`;
@@ -65,27 +66,33 @@ function displayCities(cities) {
 }
 
 
+// دریافت آب‌وهوا از حافظه یا API و نمایش آن
 async function selectCity(city) {
     searchResults.innerHTML = "";
     message.textContent = "در حال دریافت اطلاعات هوا...";
 
     try {
-        const weather = await getWeather(
-            city.latitude,
-            city.longitude
-        );
-        if (!weather) {
-            throw new Error("Weather data unavailable");
-        }
+        const cityKey = city.name.toLowerCase();
+        let weather = getWeatherFromCache(cityKey);
 
+        if (weather) {
+            console.log("Weather loaded from LocalStorage");
+        } else {
+            console.log("Fetching weather from API");
+
+            weather = await getWeather(city.latitude, city.longitude);
+            if (!weather) {
+                throw new Error("Weather data unavailable");
+            }
+            saveWeatherToCache(cityKey, weather);
+        }
         displayCurrentWeather(city, weather);
         displayForecast(weather);
         message.textContent = "";
 
     } catch (error) {
         console.error(error);
-        message.textContent =
-            "دریافت اطلاعات آب‌وهوا با مشکل مواجه شد.";
+        message.textContent = "دریافت اطلاعات آب‌وهوا با مشکل مواجه شد.";
     }
 }
 
@@ -219,6 +226,44 @@ function displayForecast(weather) {
     }
 
     forecast.hidden = false;
+}
+
+// ذخیره اطلاعات آب‌وهوا در LocalStorage
+function saveWeatherToCache(cityKey, weather) {
+    const cacheData = {
+        weather: weather,
+        timestamp: Date.now()
+    };
+    localStorage.setItem(
+        WEATHER_CACHE_PREFIX + cityKey,
+        JSON.stringify(cacheData)
+    );
+}
+
+// خواندن اطلاعات آب‌وهوا از LocalStorage
+function getWeatherFromCache(cityKey) {
+    const cachedData = localStorage.getItem(
+        WEATHER_CACHE_PREFIX + cityKey
+    );
+    if (!cachedData) {
+        return null;
+    }
+    try {
+        const parsedData = JSON.parse(cachedData);
+        const age = Date.now() - parsedData.timestamp;
+
+        if (age > CACHE_DURATION) {
+            localStorage.removeItem(
+                WEATHER_CACHE_PREFIX + cityKey
+            );
+            return null;
+        }
+        return parsedData.weather;
+
+    } catch (error) {
+        console.error("Cache Error:", error);
+        return null;
+    }
 }
 
 async function main() {
