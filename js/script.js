@@ -8,6 +8,12 @@ const forecast = document.getElementById("forecast");
 const CACHE_DURATION = 30 * 60 * 1000;
 const WEATHER_CACHE_PREFIX = "weather_";
 const recentCities = document.getElementById("recentCities");
+// بازیابی واحد دمای انتخاب‌شده از LocalStorage
+let temperatureUnit = localStorage.getItem("temperatureUnit") || "C";
+// نگهداری آخرین شهر و اطلاعات آب‌وهوا
+let selectedCityData = null;
+let selectedWeatherData = null;
+const unitToggle = document.getElementById("unitToggle");
 
 async function searchCity(cityName) {
     const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=5&language=fa`;
@@ -108,6 +114,8 @@ async function selectCity(city) {
             throw new Error("No weather data available");
         }
 
+        selectedCityData = city;
+        selectedWeatherData = weather;
         displayCurrentWeather(city, weather);
         displayForecast(weather);
 
@@ -185,26 +193,32 @@ function getWeatherDescription(code) {
     return weatherCodes[code] || "وضعیت نامشخص";
 }
 
+// نمایش وضعیت آب‌وهوای فعلی
 function displayCurrentWeather(city, weather) {
-    const current = weather.current;
 
+    const current = weather.current;
     document.getElementById("cityName").textContent =
         `${city.name}، ${city.country || ""}`;
 
     document.getElementById("currentTemp").textContent =
-        `${Math.round(current.temperature_2m)}°`;
+        `${convertTemperature(current.temperature_2m)}°${temperatureUnit}`;
 
     document.getElementById("weatherDescription").textContent =
         getWeatherDescription(current.weather_code);
 
     document.getElementById("feelsLike").textContent =
-        `${Math.round(current.apparent_temperature)}°`;
+        `${convertTemperature(current.apparent_temperature)}°${temperatureUnit}`;
 
     document.getElementById("humidity").textContent =
         `${current.relative_humidity_2m}%`;
 
     document.getElementById("windSpeed").textContent =
         `${current.wind_speed_10m} km/h`;
+
+    unitToggle.textContent =
+        temperatureUnit === "C"
+            ? "تغییر به °F"
+            : "تغییر به °C";
 
     currentWeather.hidden = false;
 }
@@ -225,13 +239,13 @@ function displayForecast(weather) {
         });
 
         const description = getWeatherDescription(daily.weather_code[i]);
-
-        const maxTemp = Math.round(daily.temperature_2m_max[i]);
-
-        const minTemp = Math.round(daily.temperature_2m_min[i]);
-
+        const maxTemp = convertTemperature(
+            daily.temperature_2m_max[i]
+        );
+        const minTemp = convertTemperature(
+            daily.temperature_2m_min[i]
+        );
         const rainProbability = daily.precipitation_probability_max[i];
-
         const card = document.createElement("div");
         card.className = "forecast-card";
 
@@ -365,6 +379,14 @@ function displayRecentCities() {
     });
 }
 
+// تبدیل دما بر اساس واحد انتخاب‌شده
+function convertTemperature(celsius) {
+    if (temperatureUnit === "F") {
+        return Math.round((celsius * 9 / 5) + 32);
+    }
+    return Math.round(celsius);
+}
+
 async function main() {
 
     const cities = await searchCity("تبریز");
@@ -395,5 +417,19 @@ async function main() {
 
 
 displayRecentCities();
+
+// تغییر واحد دما بدون ارسال درخواست جدید به API
+unitToggle.addEventListener("click", function () {
+
+    temperatureUnit = temperatureUnit === "C" ? "F" : "C";
+    localStorage.setItem("temperatureUnit", temperatureUnit);
+    if (selectedCityData && selectedWeatherData) {
+        displayCurrentWeather(
+            selectedCityData,
+            selectedWeatherData
+        );
+        displayForecast(selectedWeatherData);
+    }
+});
 
 
