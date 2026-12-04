@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>هواشناسی شهر من</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <script src="js/script.js" defer></script>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header class="header">
+            <h1>هواشناسی شهر من</h1>
+            <p>وضعیت فعلی و پیش‌بینی هفت‌روزه هوا</p>
+        </header>
+
+
+        <section class="search-section">
+
+            <form id="searchForm">
+
+                <input
+                    type="text"
+                    id="cityInput"
+                    placeholder="نام شهر را وارد کنید..."
+                    autocomplete="off"
+                    required
+                >
+
+                <button type="submit">
+                    جست‌وجو
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <section
+            id="searchResults"
+            class="search-results"
+        >
+        </section>
+
+        <p id="message" class="message"></p>
+
+
+        <section
+            id="currentWeather"
+            class="current-weather"
+            hidden
+        >
+
+            <h2>وضعیت فعلی هوا</h2>
+
+            <div class="current-weather-card">
+                <h3 id="cityName">نام شهر</h3>
+                <div class="main-temperature">
+                    <span id="currentIcon">☀️</span>
+                    <span id="currentTemp">--°</span>
+                </div>
+
+                <p id="weatherDescription">
+                    وضعیت هوا
+                </p>
+
+                <div class="weather-details">
+
+                    <div class="detail">
+                        <span>دمای احساسی</span>
+                        <strong id="feelsLike">--°</strong>
+                    </div>
+
+                    <div class="detail">
+                        <span>رطوبت</span>
+                        <strong id="humidity">--%</strong>
+                    </div>
+
+                    <div class="detail">
+                        <span>سرعت باد</span>
+                        <strong id="windSpeed">-- km/h</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section
+            id="forecast"
+            class="forecast"
+            hidden
+        >
+
+            <h2>پیش‌بینی هفت‌روزه</h2>
+
+            <div
+                id="forecastContainer"
+                class="forecast-container"
+            >
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
