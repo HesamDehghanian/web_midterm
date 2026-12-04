@@ -1,7 +1,10 @@
+
+/* تنظیمات پایه برای تمام عناصر صفحه  */
 * {
     box-sizing: border-box;
 }
 
+/* تنظیمات کلی بدنه صفحه و راست‌چین کردن محتوا  */
 body {
     margin: 0;
     font-family: Tahoma, sans-serif;
@@ -11,27 +14,30 @@ body {
     color: #1e293b;
 }
 
+/* تعیین عرض و موقعیت محتوای اصلی صفحه  */
 .container {
     width: 90%;
     max-width: 1100px;
     margin: 40px auto;
 }
 
-
+/* تنظیم فاصله بخش سربرگ از قسمت‌های بعدی  */
 .header {
     margin-bottom: 35px;
 }
 
+/* استایل عنوان اصلی برنامه  */
 .header h1 {
     color: #2563eb;
     font-size: 30px;
 }
 
+/* تعیین رنگ متن توضیحی سربرگ  */
 .header p {
     color: #64748b;
 }
 
-
+/* چیدمان افقی فرم جست‌وجوی شهر  */
 #searchForm {
     display: flex;
     gap: 10px;
@@ -39,6 +45,7 @@ body {
     margin: 0 auto;
 }
 
+/* تنظیم ظاهر فیلد ورود نام شهر  */
 #cityInput {
     flex: 1;
     padding: 14px;
@@ -48,6 +55,7 @@ body {
     font-size: 15px;
 }
 
+/* تنظیم ظاهر دکمه جست‌وجو  */
 #searchForm button {
     padding: 14px 25px;
     border: none;
@@ -58,16 +66,18 @@ body {
     cursor: pointer;
 }
 
+/* تغییر رنگ دکمه جست‌وجو هنگام قرار گرفتن نشانگر روی آن  */
 #searchForm button:hover {
     background: #1d4ed8;
 }
 
-
+/* تعیین عرض و فاصله بخش نتایج جست‌وجو  */
 .search-results {
     max-width: 600px;
     margin: 15px auto;
 }
 
+/* تنظیم ظاهر دکمه‌های شهرهای پیدا شده  */
 .city-option {
     display: block;
     width: 100%;
@@ -80,27 +90,30 @@ body {
     font-family: inherit;
 }
 
+/* تغییر پس‌زمینه گزینه شهر هنگام قرار گرفتن نشانگر روی آن  */
 .city-option:hover {
     background: #dbeafe;
 }
 
-
+/* استایل پیام‌های وضعیت و خطای برنامه  */
 .message {
     color: #dc2626;
     margin: 15px;
 }
 
-
+/* تنظیم فاصله بخش آب‌وهوای فعلی و پیش‌بینی هفت‌روزه  */
 .current-weather,
 .forecast {
     margin-top: 40px;
 }
 
+/* تنظیم فاصله عنوان بخش‌های آب‌وهوا  */
 .current-weather h2,
 .forecast h2 {
     margin-bottom: 20px;
 }
 
+/* طراحی کارت اصلی نمایش وضعیت فعلی آب‌وهوا  */
 .current-weather-card {
     padding: 30px;
     background: white;
@@ -108,6 +121,7 @@ body {
     box-shadow: 0 4px 15px rgba(0,0,0,0.05);
 }
 
+/* چیدمان دما و آیکون اصلی آب‌وهوا  */
 .main-temperature {
     display: flex;
     align-items: center;
@@ -118,14 +132,17 @@ body {
     margin: 20px;
 }
 
+/* تعیین اندازه آیکون وضعیت آب‌وهوا  */
 #currentIcon {
     font-size: 50px;
 }
 
+/* تعیین رنگ توضیحات وضعیت آب‌وهوا  */
 #weatherDescription {
     color: #64748b;
 }
 
+/* نمایش اطلاعات تکمیلی آب‌وهوا در سه ستون  */
 .weather-details {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -133,29 +150,33 @@ body {
     margin-top: 25px;
 }
 
+/* طراحی کارت‌های اطلاعات تکمیلی مانند رطوبت و سرعت باد  */
 .detail {
     background: #f1f5f9;
     padding: 18px;
     border-radius: 12px;
 }
 
+/* قرار دادن عنوان و مقدار اطلاعات در سطرهای جداگانه  */
 .detail span,
 .detail strong {
     display: block;
 }
 
+/* تنظیم رنگ و فاصله عنوان اطلاعات تکمیلی  */
 .detail span {
     color: #64748b;
     margin-bottom: 10px;
 }
 
-
+/* چیدمان کارت‌های پیش‌بینی هفت‌روزه در هفت ستون  */
 .forecast-container {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 12px;
 }
 
+/* طراحی ظاهری کارت هر روز از پیش‌بینی هوا  */
 .forecast-card {
     background: white;
     padding: 18px 10px;
@@ -163,62 +184,75 @@ body {
     box-shadow: 0 3px 10px rgba(0,0,0,0.04);
 }
 
+/* تنظیم اندازه و فاصله آیکون وضعیت هوا در کارت پیش‌بینی  */
 .forecast-card .icon {
     font-size: 28px;
     margin: 12px 0;
 }
 
-
+/* تنظیم چیدمان صفحه برای نمایشگرهای کوچک‌تر از ۶۰۰ پیکسل  */
 @media (max-width: 600px) {
 
+    /* کاهش عرض و فاصله محتوای اصلی در موبایل  */
     .container {
         width: 95%;
         margin: 20px auto;
     }
 
+    /* نمایش کارت‌های پیش‌بینی در دو ستون در موبایل  */
     .forecast-container {
         grid-template-columns: repeat(2, 1fr);
     }
 
+    /* نمایش اطلاعات تکمیلی در یک ستون در موبایل  */
     .weather-details {
         grid-template-columns: 1fr;
     }
 
+    /* قرار دادن فیلد ورودی و دکمه جست‌وجو زیر یکدیگر  */
     #searchForm {
         flex-direction: column;
     }
 
+    /* کاهش اندازه دمای اصلی در نمایشگرهای کوچک  */
     .main-temperature {
         font-size: 35px;
     }
 }
+
+/* کم‌رنگ کردن دکمه جست‌وجو هنگام غیرفعال بودن آن  */
 #searchForm button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
+/* چیدمان عمودی نتایج جست‌وجو و تعیین فاصله بین گزینه‌ها  */
 .search-results {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
+/* تنظیم راست‌چین بودن متن و اندازه فونت گزینه‌های شهر  */
 .city-option {
     text-align: right;
     font-size: 14px;
     transition: background 0.2s;
 }
 
+/* تعیین حداقل ارتفاع پیام برای جلوگیری از جابه‌جایی محتوا  */
 .message {
     min-height: 24px;
 }
 
+/* تنظیم مجدد شبکه پیش‌بینی هفت‌روزه با عرض حداقلی برای ستون‌ها  */
 .forecast-container {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 12px;
 }
 
+/* تکمیل طراحی کارت‌های پیش‌بینی روزانه  */
 .forecast-card {
     padding: 16px 10px;
     background: white;
@@ -227,43 +261,51 @@ body {
     text-align: center;
 }
 
+/* تنظیم ظاهر عنوان روز در کارت پیش‌بینی  */
 .forecast-card h3 {
     margin-top: 0;
     font-size: 15px;
 }
 
+/* تنظیم اندازه و فاصله متن‌های داخل کارت پیش‌بینی  */
 .forecast-card p {
     font-size: 13px;
     margin: 8px 0;
 }
 
+/* نمایش چهار ستون پیش‌بینی در نمایشگرهای متوسط  */
 @media (max-width: 900px) {
     .forecast-container {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 
+/* نمایش دو ستون پیش‌بینی در نمایشگرهای کوچک  */
 @media (max-width: 600px) {
     .forecast-container {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
-/* بخش شهرهای اخیر */
+
+/* تنظیم فاصله بخش شهرهای اخیر از سایر قسمت‌های صفحه  */
 .recent-cities {
     margin: 20px 0;
 }
 
+/* تنظیم اندازه و فاصله عنوان شهرهای اخیر  */
 .recent-cities h3 {
     font-size: 15px;
     margin-bottom: 10px;
 }
 
+/* چیدمان دکمه‌های شهرهای اخیر و امکان رفتن به سطر بعدی  */
 .recent-cities-list {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
 }
 
+/* طراحی ظاهری دکمه‌های شهرهای اخیر  */
 .recent-city-button {
     padding: 8px 16px;
     border: 1px solid #d1d5db;
@@ -274,6 +316,7 @@ body {
     transition: 0.2s;
 }
 
+/* تغییر رنگ دکمه شهرهای اخیر هنگام قرار گرفتن نشانگر روی آن  */
 .recent-city-button:hover {
     background: #e8efff;
     border-color: #315fe8;

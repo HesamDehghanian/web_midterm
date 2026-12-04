@@ -51,7 +51,7 @@ async function getWeather(latitude, longitude) {
     return data;
 }
 
-
+// نمایش فهرست شهرهای پیدا شده در نتایج جست‌وجو
 function displayCities(cities) {
 
     searchResults.innerHTML = "";
@@ -158,6 +158,7 @@ searchForm.addEventListener("submit", async function(event) {
 
 });
 
+// تبدیل کد وضعیت آب‌وهوا به توضیحات متنی فارسی
 function getWeatherDescription(code) {
     const weatherCodes = {
         0: "آسمان صاف",
@@ -223,6 +224,7 @@ function displayCurrentWeather(city, weather) {
     currentWeather.hidden = false;
 }
 
+// نمایش پیش‌بینی وضعیت آب‌وهوا برای هفت روز آینده
 function displayForecast(weather) {
     const daily = weather.daily;
 
